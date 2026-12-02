@@ -9,6 +9,59 @@
  */
 {
   "sections": {
+    "17962538147e5c9698": {
+      "type": "_blocks",
+      "blocks": {
+        "forms_inline_HtQe6y": {
+          "type": "shopify://apps/forms/blocks/inline/8744a304-fcb1-4347-b211-bb6b4759a76a",
+          "settings": {
+            "form_id": "",
+            "text_color": "#202020",
+            "button_background_color": "#202020",
+            "button_label_color": "#FFFFFF",
+            "links_color": "#1878B9",
+            "errors_color": "#E02229",
+            "text_alignment": "center",
+            "form_alignment": "center",
+            "padding_top": 0,
+            "padding_bottom": 24,
+            "padding_right": 0,
+            "padding_left": 0
+          }
+        }
+      },
+      "block_order": [
+        "forms_inline_HtQe6y"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
     "1788961065d79ed462": {
       "type": "_blocks",
       "blocks": {
@@ -743,6 +796,17 @@
         "padding-block-end": 48
       }
     },
+    "rir_brand_manifesto": {
+      "type": "rir-brand-manifesto",
+      "settings": {
+        "top_left": "MORE THAN WHAT YOU WEAR.",
+        "top_right": "IT'S WHO YOU ARE.",
+        "first_line": "REAL IS A MINDSET.",
+        "second_line": "RARE IS A LIFESTYLE.",
+        "bottom_left": "NO IMITATIONS. NO COMPROMISES.",
+        "bottom_right": "REAL IS RARE. ALWAYS."
+      }
+    },
     "1796250058caa241ba": {
       "type": "_blocks",
       "blocks": {
@@ -752,9 +816,9 @@
             "form_id": "1289740",
             "text_color": "#202020",
             "button_background_color": "#202020",
-            "button_label_color": "#FFFFFF",
-            "links_color": "#1878B9",
-            "errors_color": "#E02229",
+            "button_label_color": "#ffffff",
+            "links_color": "#1878b9",
+            "errors_color": "#e02229",
             "text_alignment": "center",
             "form_alignment": "center",
             "padding_top": 0,
@@ -795,20 +859,10 @@
         "padding-block-start": 0,
         "padding-block-end": 0
       }
-    },
-    "rir_brand_manifesto": {
-      "type": "rir-brand-manifesto",
-      "settings": {
-        "top_left": "MORE THAN WHAT YOU WEAR.",
-        "top_right": "IT'S WHO YOU ARE.",
-        "first_line": "REAL IS A MINDSET.",
-        "second_line": "RARE IS A LIFESTYLE.",
-        "bottom_left": "NO IMITATIONS. NO COMPROMISES.",
-        "bottom_right": "REAL IS RARE. ALWAYS."
-      }
     }
   },
   "order": [
+    "17962538147e5c9698",
     "1788961065d79ed462",
     "hero_iyt6zg",
     "rir_just_dropped",
