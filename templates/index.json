@@ -587,7 +587,7 @@
               "type": "_product-list-text",
               "name": "t:names.collection_title",
               "settings": {
-                "text": "<h2>All Season Essentials</h2>",
+                "text": "<h2>Classic Merchandise</h2>",
                 "width": "fit-content",
                 "max_width": "normal",
                 "alignment": "left",
