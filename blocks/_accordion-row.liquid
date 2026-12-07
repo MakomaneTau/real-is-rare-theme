@@ -1,41 +1,59 @@
 
-{% assign block_settings = block.settings %}
+{% liquid
+  assign block_settings = block.settings
+  assign hide_row = false
 
-{% capture accordion_row_children %}
-  <details
-    class="details"
-    data-testid="accordion-details"
-    {% if block_settings.open_by_default %}
-      open
-    {% endif %}
-    {{ block.shopify_attributes }}
-  >
-    <summary class="details__header">
-      {% render 'icon-or-image',
-        icon: block_settings.icon,
-        image_upload: block_settings.image_upload,
-        width: block_settings.width,
-        class_name: 'details__icon'
-      %}
-      {{ block_settings.heading }}
-      <span class="svg-wrapper icon-caret icon-animated">
-        {{- 'icon-caret.svg' | inline_asset_content -}}
-      </span>
-      <span class="svg-wrapper icon-plus">
-        {{- 'icon-plus.svg' | inline_asset_content -}}
-      </span>
-    </summary>
+  if block_settings.hide_without_product_description
+    assign description = closest.product.description
+    assign description_text = description | strip_html | replace: '&nbsp;', ' ' | replace: '&#160;', ' ' | strip
 
-    <div class="details-content">
-      {% content_for 'blocks' %}
-    </div>
-  </details>
-{% endcapture %}
-{% render 'accordion-custom-component',
-  children: accordion_row_children,
-  open_by_default_on_desktop: block_settings.open_by_default,
-  open_by_default_on_mobile: block_settings.open_by_default
+    # Descriptions can contain media without any text.
+    if description_text == blank
+      assign description_html = description | downcase
+      unless description_html contains '<img' or description_html contains '<video' or description_html contains '<iframe' or description_html contains '<audio' or description_html contains '<svg' or description_html contains '<embed' or description_html contains '<object'
+        assign hide_row = true
+      endunless
+    endif
+  endif
 %}
+
+{% unless hide_row %}
+  {% capture accordion_row_children %}
+    <details
+      class="details"
+      data-testid="accordion-details"
+      {% if block_settings.open_by_default %}
+        open
+      {% endif %}
+      {{ block.shopify_attributes }}
+    >
+      <summary class="details__header">
+        {% render 'icon-or-image',
+          icon: block_settings.icon,
+          image_upload: block_settings.image_upload,
+          width: block_settings.width,
+          class_name: 'details__icon'
+        %}
+        {{ block_settings.heading }}
+        <span class="svg-wrapper icon-caret icon-animated">
+          {{- 'icon-caret.svg' | inline_asset_content -}}
+        </span>
+        <span class="svg-wrapper icon-plus">
+          {{- 'icon-plus.svg' | inline_asset_content -}}
+        </span>
+      </summary>
+
+      <div class="details-content">
+        {% content_for 'blocks' %}
+      </div>
+    </details>
+  {% endcapture %}
+  {% render 'accordion-custom-component',
+    children: accordion_row_children,
+    open_by_default_on_desktop: block_settings.open_by_default,
+    open_by_default_on_mobile: block_settings.open_by_default
+  %}
+{% endunless %}
 
 {% schema %}
 {
@@ -55,6 +73,12 @@
       "id": "heading",
       "label": "t:settings.heading",
       "default": "t:text_defaults.accordion_heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_without_product_description",
+      "label": "Hide when the product description is empty",
+      "default": false
     },
     {
       "type": "checkbox",
