@@ -133,6 +133,10 @@
     color: var(--color, var(--color-foreground));
   }
 
+  .product-information__grid .product__pickup-availabilities.spacing-style {
+    padding-block-end: 0;
+  }
+
   .pickup-availability__column {
     display: flex;
     flex-direction: column;
@@ -184,6 +188,8 @@
     color: var(--color, var(--color-foreground));
     font-size: var(--font-size--xs);
     font-family: var(--font-body--family);
+    text-decoration: underline;
+    text-underline-offset: 0.125em;
     padding: 0;
     cursor: pointer;
     margin-block: var(--margin-xs);

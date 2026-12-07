@@ -184,7 +184,7 @@
               "settings": {
                 "stacking": false,
                 "text_color": "",
-                "show_pickup_availability": false,
+                "show_pickup_availability": true,
                 "gift_card_form": true,
                 "recipient_button_style": "default",
                 "recipient_button_background": "{{ settings.color_palette.background }}",
@@ -239,6 +239,17 @@
                 }
               },
               "block_order": []
+            },
+            "pickup_and_delivery": {
+              "type": "text",
+              "name": "Pickup and delivery",
+              "settings": {
+                "text": "<p>Collect your order in store when pickup is available.<br>Estimated delivery is <strong>5 to 8 days</strong>.</p>",
+                "width": "100%",
+                "alignment": "left",
+                "type_preset": "rte"
+              },
+              "blocks": {}
             },
             "accordion_NKWPiW": {
               "type": "accordion",
@@ -416,6 +427,7 @@
             "fit_details",
             "jersey_personalization",
             "buy_buttons_eYQEYi",
+            "pickup_and_delivery",
             "accordion_NKWPiW",
             "disclosures_hFEnPD"
           ]
