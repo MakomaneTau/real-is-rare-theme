@@ -8,8 +8,22 @@
 -%}
 
 {% unless product_resource == blank %}
+  {% if request.page_type == 'product' %}
+    <div class="product-details__thumbnails mobile:hidden hide-when-empty" data-skip-subtree-update></div>
+  {% endif %}
   {% render 'variant-main-picker', product_resource: product_resource, section: section, product: product %}
 {% endunless %}
+
+{% stylesheet %}
+  .product-details__thumbnails {
+    width: 100%;
+
+    .slideshow-controls__thumbnails {
+      margin-inline: 0;
+      padding-inline: var(--focus-outline-offset);
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {

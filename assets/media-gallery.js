@@ -1,5 +1,7 @@
 import { Component } from '@theme/component';
-import { ThemeEvents, ZoomMediaSelectedEvent } from '@theme/events';
+import { SlideshowSelectEvent, ThemeEvents, ZoomMediaSelectedEvent } from '@theme/events';
+import { scrollIntoView } from '@theme/scrolling';
+import { prefersReducedMotion } from '@theme/utilities';
 import { StandardEvents, ProductSelectEvent } from '@shopify/events';
 
 /**
@@ -23,15 +25,90 @@ export class MediaGallery extends Component {
     this.refs.zoomDialogComponent?.addEventListener(ThemeEvents.zoomMediaSelected, this.#handleZoomMediaSelected, {
       signal,
     });
+    queueMicrotask(this.#placeDesktopThumbnails);
   }
 
   #controller = new AbortController();
+
+  /** @type {AbortController | undefined} */
+  #thumbnailPlacement;
+
+  updatedCallback() {
+    super.updatedCallback();
+    queueMicrotask(this.#placeDesktopThumbnails);
+  }
 
   disconnectedCallback() {
     super.disconnectedCallback();
 
     this.#controller.abort();
+    this.#controller = new AbortController();
+    this.#thumbnailPlacement?.abort();
   }
+
+  #placeDesktopThumbnails = () => {
+    this.#thumbnailPlacement?.abort();
+    if (!this.isConnected || this.presentation !== 'carousel' || this.closest('dialog')) return;
+
+    const target = this.closest('.product-information__grid')?.querySelector('.product-details__thumbnails');
+    const slideshow = this.slideshow;
+    const source = slideshow?.querySelector(':scope > slideshow-controls[thumbnails]:not(.desktop\\:hidden)');
+    if (!target || !slideshow || !(source instanceof HTMLElement)) return;
+
+    // Keep the native controls for mobile and reuse their rendered media and order.
+    const strip = /** @type {HTMLElement} */ (source.cloneNode(true));
+    strip.removeAttribute('ref');
+    strip.classList.remove('mobile:hidden');
+    strip.setAttribute('pagination-position', 'center');
+    strip.setAttribute('scroll-mode', 'horizontal');
+    strip.style.setProperty('--thumbnail-width', this.style.getPropertyValue('--thumbnail-width'));
+    strip.querySelectorAll('[ref]').forEach((element) => element.removeAttribute('ref'));
+
+    const thumbnails = /** @type {NodeListOf<HTMLButtonElement>} */ (
+      strip.querySelectorAll('button.slideshow-controls__thumbnail')
+    );
+    const scroller = strip.querySelector('.slideshow-controls__thumbnails-container');
+    if (!thumbnails.length || !scroller) return;
+
+    this.#thumbnailPlacement = new AbortController();
+    const { signal } = this.#thumbnailPlacement;
+    for (const [index, button] of thumbnails.entries()) {
+      button.type = 'button';
+      button.removeAttribute('on:click');
+      button.addEventListener('click', (event) => slideshow.select(index, event), { signal });
+    }
+
+    const syncSelection = (activeIndex = slideshow.current) => {
+      thumbnails.forEach((button, index) => button.setAttribute('aria-selected', String(index === activeIndex)));
+      const selected = thumbnails[activeIndex];
+      if (selected && strip.getClientRects().length) {
+        scrollIntoView(selected, {
+          ancestor: scroller,
+          inline: 'center',
+          behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+        });
+      }
+    };
+
+    target.replaceChildren(strip);
+    source.classList.add('desktop:hidden');
+    syncSelection();
+    slideshow.addEventListener(
+      SlideshowSelectEvent.eventName,
+      (event) => {
+        if (event instanceof SlideshowSelectEvent) syncSelection(event.detail.index);
+      },
+      { signal }
+    );
+    signal.addEventListener(
+      'abort',
+      () => {
+        strip.remove();
+        source.classList.remove('desktop:hidden');
+      },
+      { once: true }
+    );
+  };
 
   /**
    * Handles a product select event by replacing the current media gallery with a new one.
