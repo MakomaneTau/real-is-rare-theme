@@ -77,7 +77,10 @@
             <div class="rr-fit__thumb"><img width="66" height="73" alt="" loading="lazy" decoding="async" hidden></div>
             <div class="rr-fit__details">
               <div class="rr-fit__label rr-fit__kind">{{ label }}</div>
-              <a data-title></a>
+              <div class="rr-fit__item-heading">
+                <a data-title></a>
+                <span class="rr-fit__price" data-item-price></span>
+              </div>
               <div class="rr-fit__controls">
                 <select aria-label="{{ label }} size or option" data-variant hidden></select>
                 {%- if category == 'cap' -%}
@@ -95,7 +98,6 @@
                 <span class="rr-fit__unavailable" data-unavailable hidden>Sold out</span>
               </div>
             </div>
-            <span class="rr-fit__price" data-price></span>
             {% unless category == 'cap' %}
               <div
                 class="rr-fit__choices"
@@ -206,13 +208,15 @@
   .rr-fit__presets button[aria-pressed="true"] { border-color: var(--rr-ink); }
   .rr-fit__panel-head { padding-bottom: 10px; border-bottom: 1px solid var(--rr-ink); }
   .rr-fit h3 { font-size: clamp(32px, 4vw, 43px); text-transform: uppercase; }
-  .rr-fit__row { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; gap: 11px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rr-line); }
+  .rr-fit__row { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 11px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rr-line); }
   .rr-fit__thumb { display: grid; place-items: center; width: 66px; height: 73px; background: #e5ddd0; }
   .rr-fit__thumb img { width: 85%; height: 85%; object-fit: contain; }
   .rr-fit__kind { color: var(--rr-accent); }
-  .rr-fit__details a { display: inline-block; margin-top: 3px; font-weight: 700; text-decoration: none; }
-  .rr-fit__details a:hover { text-decoration: underline; }
-  .rr-fit__price { align-self: start; margin-top: 14px; white-space: nowrap; font-size: 12px; font-weight: 700; }
+  .rr-fit__item-heading { display: flex; align-items: baseline; gap: 8px; margin-top: 3px; }
+  .rr-fit__item-heading a { min-width: 0; overflow-wrap: anywhere; font-weight: 700; text-decoration: none; }
+  .rr-fit__item-heading a:hover { text-decoration: underline; }
+  .rr-fit__price { flex-shrink: 0; white-space: nowrap; font-size: 12px; font-weight: 700; }
+  .rr-fit__price:empty { display: none; }
   .rr-fit__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 4px; }
   .rr-fit__controls select, .rr-fit__controls button { min-height: 40px; font-size: 12px; }
   .rr-fit__controls select { max-width: 100%; padding: 1px 7px; border: 1px solid #9b9080; border-radius: 0; background: transparent; }
@@ -249,7 +253,7 @@
     .rr-fit__intro p { max-width: none; margin-top: 10px; }
     .rr-fit__layout { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 15px; }
     .rr-fit__scene { height: clamp(310px, 101vw, 485px); }
-    .rr-fit__row { grid-template-columns: 53px minmax(0, 1fr) auto; }
+    .rr-fit__row { grid-template-columns: 53px minmax(0, 1fr); }
     .rr-fit__thumb { width: 53px; height: 63px; }
   }
 {% endstylesheet %}
@@ -342,7 +346,7 @@
             select.disabled = select.hidden || pending;
 
             if (select.dataset.product !== product.url) {
-              const placeholder = new Option('Select size / option', '');
+              const placeholder = new Option('Select size', '');
               placeholder.disabled = true;
               select.replaceChildren(placeholder, ...product.options.map(option => option.cloneNode(true)));
               select.dataset.product = product.url;
@@ -353,7 +357,7 @@
             const pricePrefix = !selected && product.available.some(option => Number(option.dataset.price) !== price) ? 'From ' : '';
 
             row.querySelector('[data-unavailable]').hidden = available;
-            row.querySelector('[data-price]').textContent = available ? pricePrefix + formatPrice(price) : '';
+            row.querySelector('[data-item-price]').textContent = available ? pricePrefix + formatPrice(price) : '';
             const photo = selected?.dataset.photo || product.photo;
             updateImage(image, photo, '', true);
             updateImage(previews[category], photo, product.title, included);
