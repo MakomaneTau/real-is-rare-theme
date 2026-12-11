@@ -51,21 +51,13 @@
       <figure class="rr-fit__look">
         <div class="rr-fit__scene" role="group" aria-label="Selected outfit preview">
           <div class="rr-fit__scene-title">
-            <span class="rr-fit__label">Outfit preview</span>
-            <strong data-look-name>{{ section.settings.first_look | escape }}</strong>
+            <strong>Outfit preview</strong>
           </div>
           {% assign categories = 'top,bottom,cap' | split: ',' %}
           {% for category in categories %}
             <img class="rr-fit__piece rr-fit__piece--{{ category }}" data-preview="{{ category }}" width="850" height="850" alt="" loading="lazy" decoding="async" hidden>
           {% endfor %}
         </div>
-        <figcaption class="rr-fit__presets" data-presets hidden>
-          <span class="rr-fit__label">Start with a look</span>
-          <div>
-            <button type="button" data-preset="0" aria-pressed="true">{{ section.settings.first_look | escape }}</button>
-            <button type="button" data-preset="1" aria-pressed="false">{{ section.settings.second_look | escape }}</button>
-          </div>
-        </figcaption>
       </figure>
 
       <form class="rr-fit__panel" action="{{ routes.cart_add_url }}" method="post">
@@ -179,7 +171,7 @@
   .rr-fit :focus-visible { outline: 2px solid var(--rr-accent); outline-offset: 3px; }
   .rr-fit h2, .rr-fit h3, .rr-fit p, .rr-fit figure { margin: 0; }
 
-  .rr-fit__intro, .rr-fit__panel-head, .rr-fit__presets, .rr-fit__total {
+  .rr-fit__intro, .rr-fit__panel-head, .rr-fit__total {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -211,15 +203,12 @@
   }
   .rr-fit__scene::after { content: ""; position: absolute; inset: 14px; border: 1px solid color-mix(in srgb, var(--rr-paper) 65%, transparent); pointer-events: none; }
   .rr-fit__scene-title { position: absolute; z-index: 5; top: 25px; left: 26px; }
-  .rr-fit__scene-title strong { display: block; margin-top: 4px; font-size: clamp(22px, 3vw, 42px); text-transform: uppercase; }
+  .rr-fit__scene-title strong { display: block; font-size: clamp(22px, 3vw, 42px); text-transform: uppercase; }
   .rr-fit__piece { position: absolute; object-fit: contain; filter: drop-shadow(6px 11px 8px color-mix(in srgb, var(--rr-ink) 32%, transparent)); }
   .rr-fit__piece--top { z-index: 3; top: 17%; left: 7%; width: 57%; height: 58%; transform: rotate(-12deg); }
   .rr-fit__piece--bottom { z-index: 2; top: 16%; right: 6%; width: 48%; height: 78%; transform: rotate(14deg); }
   .rr-fit__piece--cap { z-index: 4; bottom: 7%; left: 13%; width: 29%; height: 28%; transform: rotate(-15deg); }
-  .rr-fit__presets { align-items: center; flex-wrap: wrap; margin-top: 10px; }
   .rr-fit__label { color: var(--rr-muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-  .rr-fit__presets button { min-height: 40px; padding: 7px 9px; border: 1px solid transparent; background: transparent; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-  .rr-fit__presets button[aria-pressed="true"] { border-color: var(--rr-ink); }
   .rr-fit__panel-head { padding-bottom: 10px; border-bottom: 1px solid var(--rr-ink); }
   .rr-fit h3 { font-size: clamp(32px, 4vw, 43px); text-transform: uppercase; }
   .rr-fit__row { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 11px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rr-line); }
@@ -311,7 +300,6 @@
         const previews = {};
         const active = { top: 0, bottom: 0, cap: 0 };
         const savedVariants = new Map();
-        const presetButtons = [...this.querySelectorAll('[data-preset]')];
 
         for (const template of this.querySelectorAll('template[data-piece]')) {
           const options = [...template.content.querySelectorAll('option')];
@@ -332,7 +320,6 @@
         const submitLabel = submit.querySelector('[data-submit-label]');
         const feedback = form.querySelector('[data-feedback]');
         const errorMessage = form.querySelector('[data-error]');
-        const lookName = this.querySelector('[data-look-name]');
         const total = form.querySelector('[data-total]');
         const count = form.querySelector('[data-count]');
         const money = new Intl.NumberFormat(this.dataset.locale || document.documentElement.lang || 'en', {
@@ -343,9 +330,7 @@
 
         const formatPrice = cents => money.format(cents / 100);
         const current = category => pieces[category][active[category]];
-        const capStartsIncluded = this.dataset.includeCap === 'true' && Boolean(current('cap')?.available.length);
-        let capIncluded = capStartsIncluded;
-        let preset = 0;
+        let capIncluded = this.dataset.includeCap === 'true' && Boolean(current('cap')?.available.length);
         let openSwap = null;
         let pending = false;
         let checkCart = false;
@@ -434,11 +419,6 @@
           count.textContent = pieceCount + ' pieces';
           submit.disabled = pending || checkCart || unavailable;
           submitLabel.textContent = pending ? 'Adding…' : 'Add fit to bag';
-          lookName.textContent = preset === null ? 'Your custom fit' : presetButtons[preset].textContent.trim();
-          for (const [index, button] of presetButtons.entries()) {
-            button.disabled = pending;
-            button.setAttribute('aria-pressed', String(index === preset));
-          }
           return [...items].map(([id, quantity]) => ({ id, quantity }));
         };
 
@@ -478,10 +458,7 @@
               choice.append(title, currentLabel);
 
               choice.addEventListener('click', () => {
-                if (active[category] !== index) {
-                  active[category] = index;
-                  preset = null;
-                }
+                active[category] = index;
                 closePicker();
               });
               picker.append(choice);
@@ -500,23 +477,10 @@
           }
           row.querySelector('[data-toggle]')?.addEventListener('click', () => {
             capIncluded = !capIncluded;
-            preset = null;
             render();
           });
           row.querySelector('[data-variant]').addEventListener('change', event => {
             savedVariants.set(current(category).url, event.target.value);
-            render();
-          });
-        }
-
-        this.querySelector('[data-presets]').hidden = pieces.top.length < 2 && pieces.bottom.length < 2;
-        for (const [index, button] of presetButtons.entries()) {
-          button.addEventListener('click', () => {
-            active.top = Math.min(index, pieces.top.length - 1);
-            active.bottom = Math.min(index, pieces.bottom.length - 1);
-            capIncluded = capStartsIncluded;
-            preset = index;
-            openSwap = null;
             render();
           });
         }
@@ -584,10 +548,8 @@
     { "type": "text", "id": "heading", "label": "Heading", "default": "Build a" },
     { "type": "text", "id": "accent_word", "label": "Heading accent", "default": "fit." },
     { "type": "text", "id": "description", "label": "Description", "default": "Pick a top, pair it with bottoms, and finish with a cap." },
-    { "type": "text", "id": "first_look", "label": "First outfit name", "default": "The Daily Fit" },
-    { "type": "text", "id": "second_look", "label": "Second outfit name", "default": "Weekend Fit" },
     { "type": "color", "id": "accent", "label": "Accent colour", "info": "Leave blank to use the theme palette." },
-    { "type": "checkbox", "id": "include_cap", "label": "Include cap in starter outfits", "default": true }
+    { "type": "checkbox", "id": "include_cap", "label": "Include cap in starter outfit", "default": true }
   ],
   "blocks": [
     {
