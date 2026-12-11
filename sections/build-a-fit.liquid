@@ -83,12 +83,29 @@
                 {%- if category == 'cap' -%}
                   <button type="button" data-toggle>Add cap</button>
                 {%- else -%}
-                  <button type="button" data-swap aria-label="Swap {{ label | downcase }}" hidden>Swap</button>
+                  <button
+                    type="button"
+                    data-swap
+                    aria-label="Swap {{ label | downcase }}"
+                    aria-expanded="false"
+                    aria-controls="BuildAFit-{{ section.id }}-{{ category }}-choices"
+                    hidden
+                  >Swap</button>
                 {%- endif -%}
                 <span class="rr-fit__unavailable" data-unavailable hidden>Sold out</span>
               </div>
             </div>
             <span class="rr-fit__price" data-price></span>
+            {% unless category == 'cap' %}
+              <div
+                class="rr-fit__choices"
+                id="BuildAFit-{{ section.id }}-{{ category }}-choices"
+                data-swap-choices
+                role="group"
+                aria-label="Choose {{ label | downcase }}"
+                hidden
+              ></div>
+            {% endunless %}
           </div>
         {% endfor %}
 
@@ -200,6 +217,22 @@
   .rr-fit__controls select, .rr-fit__controls button { min-height: 40px; font-size: 12px; }
   .rr-fit__controls select { max-width: 100%; padding: 1px 7px; border: 1px solid #9b9080; border-radius: 0; background: transparent; }
   .rr-fit__controls button { padding: 0 2px; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+  .rr-fit__choices { grid-column: 1 / -1; display: grid; gap: 6px; }
+  .rr-fit__choice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    width: 100%;
+    padding: 5px 9px;
+    border: 1px solid var(--rr-line);
+    background: transparent;
+    text-align: start;
+  }
+  .rr-fit__choice[aria-current="true"], .rr-fit__choice:not(:disabled):hover { border-color: var(--rr-accent); }
+  .rr-fit__choice:disabled { color: var(--rr-muted); }
+  .rr-fit__choice img { width: 36px; height: 36px; object-fit: contain; }
+  .rr-fit__choice span { overflow-wrap: anywhere; }
   .rr-fit__unavailable { color: var(--rr-muted); font-size: 12px; }
   .rr-fit__total { margin-top: 16px; }
   .rr-fit__total strong { font-size: 33px; }
@@ -273,6 +306,7 @@
         const capStartsIncluded = this.dataset.includeCap === 'true' && Boolean(current('cap')?.available.length);
         let capIncluded = capStartsIncluded;
         let preset = 0;
+        let openSwap = null;
         let pending = false;
         let checkCart = false;
         let completed = false;
@@ -326,8 +360,19 @@
 
             const swap = row.querySelector('[data-swap]');
             if (swap) {
+              const picker = row.querySelector('[data-swap-choices]');
+              const expanded = openSwap === category;
               swap.hidden = pieces[category].length < 2;
               swap.disabled = pending;
+              swap.setAttribute('aria-expanded', String(expanded));
+              picker.hidden = !expanded;
+              if (expanded) {
+                for (const [index, choice] of [...picker.children].entries()) {
+                  const isCurrent = active[category] === index;
+                  choice.setAttribute('aria-current', String(isCurrent));
+                  choice.querySelector('[data-current-choice]').hidden = !isCurrent;
+                }
+              }
             }
             const toggle = row.querySelector('[data-toggle]');
             if (toggle) {
@@ -361,11 +406,58 @@
           const row = this.querySelector('[data-row="' + category + '"]');
           rows[category] = row;
           previews[category] = this.querySelector('[data-preview="' + category + '"]');
-          row.querySelector('[data-swap]')?.addEventListener('click', () => {
-            active[category] = (active[category] + 1) % pieces[category].length;
-            preset = null;
-            render();
-          });
+          const swap = row.querySelector('[data-swap]');
+          if (swap && pieces[category].length > 1) {
+            const picker = row.querySelector('[data-swap-choices]');
+            const closePicker = () => {
+              openSwap = null;
+              render();
+              swap.focus();
+            };
+
+            for (const [index, product] of pieces[category].entries()) {
+              const choice = document.createElement('button');
+              choice.type = 'button';
+              choice.className = 'rr-fit__choice';
+              choice.disabled = !product.available.length;
+
+              if (product.photo) {
+                const image = new Image(36, 36);
+                image.alt = '';
+                image.loading = 'lazy';
+                image.src = product.photo;
+                choice.append(image);
+              }
+
+              const title = document.createElement('span');
+              title.textContent = product.title + (choice.disabled ? ' — Sold out' : '');
+              const currentLabel = document.createElement('span');
+              currentLabel.className = 'rr-fit__label';
+              currentLabel.setAttribute('data-current-choice', '');
+              currentLabel.textContent = 'Selected';
+              choice.append(title, currentLabel);
+
+              choice.addEventListener('click', () => {
+                if (active[category] !== index) {
+                  active[category] = index;
+                  preset = null;
+                }
+                closePicker();
+              });
+              picker.append(choice);
+            }
+
+            swap.addEventListener('click', () => {
+              openSwap = openSwap === category ? null : category;
+              render();
+            });
+            row.addEventListener('keydown', event => {
+              if (event.key === 'Escape' && openSwap === category) {
+                event.stopPropagation();
+                closePicker();
+              }
+            });
+          }
           row.querySelector('[data-toggle]')?.addEventListener('click', () => {
             capIncluded = !capIncluded;
             preset = null;
@@ -384,6 +476,7 @@
             active.bottom = Math.min(index, pieces.bottom.length - 1);
             capIncluded = capStartsIncluded;
             preset = index;
+            openSwap = null;
             render();
           });
         }
@@ -393,6 +486,7 @@
           if (pending || checkCart || submit.disabled || !form.reportValidity()) return;
           const items = render();
           pending = true;
+          openSwap = null;
           feedback.hidden = true;
           render();
 
