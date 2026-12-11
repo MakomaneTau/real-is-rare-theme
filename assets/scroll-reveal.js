@@ -58,7 +58,12 @@ if (main && 'IntersectionObserver' in window && 'animate' in Element.prototype &
         { opacity: hero ? 0.8 : 0, ...(rise ? { translate: `0 ${distance}px` } : {}) },
         { opacity: 1, ...(rise ? { translate: '0 0' } : {}) },
       ],
-      { duration: 600, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+      {
+        duration: isHomepage ? 1000 : 600,
+        delay,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'backwards',
+      }
     );
     animations.set(element, animation);
     animation.onfinish = animation.oncancel = () => animations.delete(element);
@@ -100,7 +105,8 @@ if (main && 'IntersectionObserver' in window && 'animate' in Element.prototype &
         let stagger = 0;
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          reveal(entry.target, entry.target.matches(cardSelector) ? (stagger++ % 4) * 65 : 0);
+          const delay = entry.target.matches(cardSelector) ? (stagger++ % 4) * (isHomepage ? 90 : 65) : 0;
+          reveal(entry.target, delay);
         }
       },
       { root: getIntersectionRoot(), threshold: isHomepage ? 0 : 0.01 }
