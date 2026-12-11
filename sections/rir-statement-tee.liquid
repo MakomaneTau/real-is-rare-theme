@@ -1,0 +1,268 @@
+{% liquid
+  assign featured_product = section.settings.product
+  assign front_product = section.settings.secondary_product
+  assign back_image = section.settings.primary_image | default: featured_product.images[1] | default: featured_product.featured_image
+  assign back_alt = back_image.alt | default: featured_product.title
+
+  if front_product != blank
+    assign front_image = section.settings.secondary_image | default: front_product.featured_image
+    assign front_alt = front_image.alt | default: front_product.title
+  endif
+%}
+
+{% if featured_product != blank %}
+  <section class="rir-statement-tee" aria-labelledby="StatementTee-{{ section.id }}">
+    <div class="rir-statement-tee__inner">
+      {% if front_image != blank or back_image != blank %}
+        <div class="rir-statement-tee__gallery">
+          {% if front_image != blank %}
+            <a class="rir-statement-tee__image-link" href="{{ front_product.url }}">
+              {{
+                front_image
+                | image_url: width: 1200
+                | image_tag:
+                  widths: '240, 360, 480, 600, 800, 1000, 1200',
+                  sizes: '(max-width: 749px) 64vw, (max-width: 1199px) 28vw, (max-width: 1500px) 34vw, 498px',
+                  class: 'rir-statement-tee__image',
+                  loading: 'lazy',
+                  alt: front_alt
+              }}
+            </a>
+          {% endif %}
+          {% if back_image != blank %}
+            <a class="rir-statement-tee__image-link" href="{{ featured_product.url }}">
+              {{
+                back_image
+                | image_url: width: 600
+                | image_tag:
+                  widths: '120, 180, 240, 360, 480, 600',
+                  sizes: '(max-width: 749px) 32vw, (max-width: 1199px) 14vw, (max-width: 1500px) 17vw, 249px',
+                  class: 'rir-statement-tee__image',
+                  loading: 'lazy',
+                  alt: back_alt
+              }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+      <div class="rir-statement-tee__copy">
+        <h2 id="StatementTee-{{ section.id }}" class="rir-statement-tee__heading">
+          {{ section.settings.heading | escape }}
+        </h2>
+        {% if section.settings.description != blank %}
+          <p class="rir-statement-tee__description">{{ section.settings.description | escape }}</p>
+        {% endif %}
+        <p class="rir-statement-tee__price">
+          {{ featured_product.selected_or_first_available_variant.price | money_without_trailing_zeros }}
+        </p>
+        <a class="rir-statement-tee__cta" href="{{ featured_product.url }}">
+          {{ section.settings.cta_label | escape }}
+        </a>
+      </div>
+    </div>
+  </section>
+{% elsif request.design_mode %}
+  <p class="rir-section__inner rir-section__empty">Select a product to show the Statement Tee feature.</p>
+{% endif %}
+
+{% stylesheet %}
+  .rir-statement-tee {
+    background: #f4f4f2;
+    color: #111;
+    font-family: var(--font-body--family);
+    padding-block: 56px 48px;
+  }
+
+  .rir-statement-tee__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+    grid-template-areas: 'copy gallery';
+    align-items: center;
+    gap: 20px;
+    width: min(90%, 1360px);
+    margin-inline: auto;
+  }
+
+  .rir-statement-tee__gallery {
+    grid-area: gallery;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 20px;
+  }
+
+  .rir-statement-tee__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .rir-statement-tee__copy {
+    grid-area: copy;
+  }
+
+  .rir-statement-tee__heading {
+    max-width: 5.5em;
+    margin: 0;
+    color: inherit;
+    font-family: var(--rir-display-family, Impact, 'Arial Narrow', sans-serif);
+    font-style: normal;
+    font-weight: var(--rir-display-weight, 700);
+    font-size: clamp(88px, 7vw, 104px);
+    line-height: .92;
+    letter-spacing: -.025em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .rir-statement-tee__description {
+    max-width: 380px;
+    margin: 24px 0 0;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  .rir-statement-tee__price {
+    margin: 24px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .rir-statement-tee__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    margin-top: 32px;
+    padding: 12px 28px;
+    background: #111;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .rir-statement-tee__cta:hover {
+    background: #383838;
+    color: #fff;
+  }
+
+  .rir-statement-tee__cta:focus-visible,
+  .rir-statement-tee__image-link:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 1199px) {
+    .rir-statement-tee {
+      padding-block: 80px 78px;
+    }
+
+    .rir-statement-tee__inner {
+      grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    }
+
+    .rir-statement-tee__heading {
+      font-size: clamp(76px, 10.7vw, 96px);
+    }
+  }
+
+  @media (max-width: 749px) {
+    .rir-statement-tee {
+      padding-block: 24px 34px;
+    }
+
+    .rir-statement-tee__inner {
+      width: calc(100% - 32px);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'gallery' 'copy';
+      gap: 24px;
+    }
+
+    .rir-statement-tee__gallery {
+      gap: 12px;
+    }
+
+    .rir-statement-tee__heading {
+      max-width: none;
+      font-size: clamp(40px, 14vw, 70px);
+    }
+
+    .rir-statement-tee__description {
+      margin-top: 14px;
+      font-size: 16px;
+    }
+
+    .rir-statement-tee__price,
+    .rir-statement-tee__cta {
+      margin-top: 18px;
+    }
+
+    .rir-statement-tee__cta {
+      width: 100%;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Statement Tee",
+  "enabled_on": {
+    "templates": ["index"]
+  },
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Featured product",
+      "info": "Supplies the back view, price, and shop button destination."
+    },
+    {
+      "type": "product",
+      "id": "secondary_product",
+      "label": "Front-view product",
+      "info": "Supplies the front image and its product link."
+    },
+    {
+      "type": "image_picker",
+      "id": "primary_image",
+      "label": "Back image",
+      "info": "Defaults to the featured product's second image, when available."
+    },
+    {
+      "type": "image_picker",
+      "id": "secondary_image",
+      "label": "Front image",
+      "info": "Defaults to the front-view product's featured image."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The Statement Tee"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Small mark on the front. Real is Rare across the back."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label",
+      "default": "Shop the Statement Tee"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Statement Tee"
+    }
+  ]
+}
+{% endschema %}

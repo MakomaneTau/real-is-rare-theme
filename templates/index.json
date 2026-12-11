@@ -215,6 +215,13 @@
         "padding-block-end": 0
       }
     },
+    "rir_statement_tee": {
+      "type": "rir-statement-tee",
+      "settings": {
+        "product": "real-is-rare-statement-t-shirt-white",
+        "secondary_product": "real-is-rare-statement-t-shirt-black"
+      }
+    },
     "rir_just_dropped": {
       "type": "rir-just-dropped",
       "settings": {
@@ -758,6 +765,7 @@
   "order": [
     "1788961065d79ed462",
     "hero_iyt6zg",
+    "rir_statement_tee",
     "rir_just_dropped",
     "collection_list_kVhprE",
     "rir_stay_in_rotation",
