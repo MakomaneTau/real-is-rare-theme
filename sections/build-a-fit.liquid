@@ -250,9 +250,9 @@
   .rr-fit__unavailable { color: var(--rr-muted); font-size: 12px; }
   .rr-fit__total { margin-top: 16px; }
   .rr-fit__total strong { font-size: 33px; }
-  .rr-fit button.rr-fit__submit { --button-hover-fill: var(--color-primary-button-hover-background, var(--rr-muted)); display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; margin-top: 12px; padding: 9px 15px; border: 0; background-color: var(--rr-button); color: var(--color-primary-button-text, var(--rr-paper)); font-weight: 700 !important; letter-spacing: .08em; text-transform: uppercase; }
+  .rr-fit button.rr-fit__submit { --button-hover-fill: transparent; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; margin-top: 12px; padding: 9px 15px; border: 1px solid transparent; background-color: var(--rr-button); color: var(--color-primary-button-text, var(--rr-paper)); font-weight: 700 !important; letter-spacing: .08em; text-transform: uppercase; }
   .rr-fit__submit:disabled { opacity: .65; }
-  .rr-fit button.rr-fit__submit:not(:disabled):is(:hover, :focus-visible) { color: var(--color-primary-button-hover-text, var(--color-primary-button-text, var(--rr-paper))); }
+  .rr-fit button.rr-fit__submit:not(:disabled):is(:hover, :focus-visible) { border-color: var(--rr-ink); background-color: transparent; color: var(--rr-ink); }
   .rr-fit__arrow { position: relative; flex: 0 0 18px; height: 18px; }
   .rr-fit__arrow::before { content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-top: 1px solid; border-right: 1px solid; }
   .rr-fit__arrow::after { content: ""; position: absolute; top: 8px; right: 0; width: 17px; border-top: 1px solid; transform: rotate(-45deg); }
