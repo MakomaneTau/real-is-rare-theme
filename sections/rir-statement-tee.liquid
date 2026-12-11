@@ -55,7 +55,7 @@
         <p class="rir-statement-tee__price">
           {{ featured_product.selected_or_first_available_variant.price | money_without_trailing_zeros }}
         </p>
-        <a class="rir-statement-tee__cta" href="{{ featured_product.url }}">
+        <a class="rir-statement-tee__cta button-fill" href="{{ featured_product.url }}">
           {{ section.settings.cta_label | escape }}
         </a>
       </div>
@@ -132,13 +132,15 @@
   }
 
   .rir-statement-tee__cta {
+    --button-hover-fill: #111;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 52px;
     margin-top: 32px;
     padding: 12px 28px;
-    background: #111;
+    border: 1px solid transparent;
+    background-color: transparent;
     color: #fff;
     font-size: 16px;
     font-weight: 700;
@@ -147,9 +149,15 @@
     text-decoration: none;
   }
 
-  .rir-statement-tee__cta:hover {
-    background: #383838;
-    color: #fff;
+  .rir-statement-tee__cta.button-fill {
+    background-position: right center !important;
+    background-size: 100% 100% !important;
+  }
+
+  .rir-statement-tee .rir-statement-tee__cta.button-fill:is(:hover, :focus-visible) {
+    border-color: #111;
+    background-size: 0% 100% !important;
+    color: #111;
   }
 
   .rir-statement-tee__cta:focus-visible,
