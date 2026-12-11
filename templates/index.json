@@ -215,6 +215,49 @@
         "padding-block-end": 0
       }
     },
+    "build_a_fit": {
+      "type": "build-a-fit",
+      "blocks": {
+        "top_white": {
+          "type": "top",
+          "settings": {
+            "product": "real-is-rare-statement-t-shirt-white"
+          }
+        },
+        "top_black": {
+          "type": "top",
+          "settings": {
+            "product": "real-is-rare-statement-t-shirt-black"
+          }
+        },
+        "bottom_pants": {
+          "type": "bottom",
+          "settings": {
+            "product": "uncuffed-cargo-pants-black"
+          }
+        },
+        "bottom_shorts": {
+          "type": "bottom",
+          "settings": {
+            "product": "drawstring-cargo-shorts-black"
+          }
+        },
+        "cap_black": {
+          "type": "cap",
+          "settings": {
+            "product": "panel-cap-black"
+          }
+        }
+      },
+      "block_order": [
+        "top_white",
+        "top_black",
+        "bottom_pants",
+        "bottom_shorts",
+        "cap_black"
+      ],
+      "settings": {}
+    },
     "rir_statement_tee": {
       "type": "rir-statement-tee",
       "settings": {
@@ -765,6 +808,7 @@
   "order": [
     "1788961065d79ed462",
     "hero_iyt6zg",
+    "build_a_fit",
     "rir_statement_tee",
     "rir_just_dropped",
     "collection_list_kVhprE",

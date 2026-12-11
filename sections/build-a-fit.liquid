@@ -1,0 +1,498 @@
+{%- liquid
+  assign top_count = 0
+  assign bottom_count = 0
+  assign currency = cart.currency.iso_code | default: shop.currency
+  assign locale_code = request.locale.iso_code
+  for block in section.blocks
+    assign piece = block.settings.product
+    if piece != blank and piece.requires_selling_plan == false
+      if block.type == 'top'
+        assign top_count = top_count | plus: 1
+      elsif block.type == 'bottom'
+        assign bottom_count = bottom_count | plus: 1
+      endif
+    endif
+  endfor
+-%}
+
+{%- if top_count > 0 and bottom_count > 0 -%}
+  <rr-build-a-fit
+    class="rr-fit"
+    id="BuildAFit-{{ section.id }}"
+    data-cart-add="{{ routes.cart_add_url | append: '.js' | escape }}"
+    data-cart="{{ routes.cart_url | escape }}"
+    data-currency="{{ currency | escape }}"
+    data-locale="{{ locale_code | escape }}"
+    data-include-cap="{{ section.settings.include_cap }}"
+    style="--rr-accent: {{ section.settings.accent }};"
+  >
+    <header class="rr-fit__intro">
+      <h2>{{ section.settings.heading | escape }} <em>{{ section.settings.accent_word | escape }}</em></h2>
+      {%- if section.settings.description != blank -%}
+        <p>{{ section.settings.description | escape }}</p>
+      {%- endif -%}
+    </header>
+
+    <noscript>
+      <p>Shop the pieces individually.</p>
+      <ul>
+        {%- for block in section.blocks -%}
+          {%- assign piece = block.settings.product -%}
+          {%- if piece != blank -%}
+            <li><a href="{{ piece.url | escape }}">{{ piece.title | escape }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </noscript>
+
+    <div class="rr-fit__layout" data-builder hidden>
+      <figure class="rr-fit__look">
+        <div class="rr-fit__scene" role="group" aria-label="Selected outfit preview">
+          <div class="rr-fit__scene-title">
+            <span class="rr-fit__label">Outfit preview</span>
+            <strong data-look-name>{{ section.settings.first_look | escape }}</strong>
+          </div>
+          {% assign categories = 'top,bottom,cap' | split: ',' %}
+          {% for category in categories %}
+            <img class="rr-fit__piece rr-fit__piece--{{ category }}" data-preview="{{ category }}" width="850" height="850" alt="" loading="lazy" decoding="async" hidden>
+          {% endfor %}
+        </div>
+        <figcaption class="rr-fit__presets" data-presets hidden>
+          <span class="rr-fit__label">Start with a look</span>
+          <div>
+            <button type="button" data-preset="0" aria-pressed="true">{{ section.settings.first_look | escape }}</button>
+            <button type="button" data-preset="1" aria-pressed="false">{{ section.settings.second_look | escape }}</button>
+          </div>
+        </figcaption>
+      </figure>
+
+      <form class="rr-fit__panel" action="{{ routes.cart_add_url }}" method="post">
+        <header class="rr-fit__panel-head">
+          <h3>Your fit</h3><span class="rr-fit__label" data-count></span>
+        </header>
+        {% assign labels = 'Top,Bottoms,Cap (optional)' | split: ',' %}
+        {% for category in categories %}
+          {% assign label = labels[forloop.index0] %}
+          <div class="rr-fit__row" data-row="{{ category }}" hidden>
+            <div class="rr-fit__thumb"><img width="66" height="73" alt="" loading="lazy" decoding="async" hidden></div>
+            <div class="rr-fit__details">
+              <div class="rr-fit__label rr-fit__kind">{{ label }}</div>
+              <a data-title></a>
+              <div class="rr-fit__controls">
+                <select aria-label="{{ label }} size or option" data-variant hidden></select>
+                {%- if category == 'cap' -%}
+                  <button type="button" data-toggle>Add cap</button>
+                {%- else -%}
+                  <button type="button" data-swap aria-label="Swap {{ label | downcase }}" hidden>Swap</button>
+                {%- endif -%}
+                <span class="rr-fit__unavailable" data-unavailable hidden>Sold out</span>
+              </div>
+            </div>
+            <span class="rr-fit__price" data-price></span>
+          </div>
+        {% endfor %}
+
+        <div class="rr-fit__total">
+          <span class="rr-fit__label">Outfit subtotal</span>
+          <strong data-total aria-live="polite"></strong>
+        </div>
+        <button class="rr-fit__submit" type="submit" disabled><span data-submit-label>Add fit to bag</span><span class="rr-fit__arrow" aria-hidden="true"></span></button>
+        <div data-feedback hidden>
+          <p class="rr-fit__feedback" data-error role="alert"></p>
+          <a href="{{ routes.cart_url | escape }}">View bag</a>
+        </div>
+      </form>
+    </div>
+
+    {%- for block in section.blocks -%}
+      {%- assign piece = block.settings.product -%}
+      {%- if piece != blank and piece.requires_selling_plan == false -%}
+        {%- assign photo = block.settings.flat_lay | default: piece.featured_image -%}
+        <template
+          data-piece="{{ block.type }}"
+          data-title="{{ piece.title | escape }}"
+          data-url="{{ piece.url | escape }}"
+          data-single="{{ piece.has_only_default_variant }}"
+          {% if photo != blank %}data-photo="{{ photo | image_url: width: 850 | escape }}"{% endif %}
+          {{ block.shopify_attributes }}
+        >
+          {%- for variant in piece.variants -%}
+            <option
+              value="{{ variant.id }}"
+              data-price="{{ variant.price }}"
+              {% if block.settings.flat_lay == blank and variant.image != blank %}data-photo="{{ variant.image | image_url: width: 850 | escape }}"{% endif %}
+              {% unless variant.available %}disabled{% endunless %}
+            >{{ variant.title | escape }}{% unless variant.available %} — Sold out{% endunless %}</option>
+          {%- endfor -%}
+        </template>
+      {%- endif -%}
+    {%- endfor -%}
+  </rr-build-a-fit>
+{%- elsif request.design_mode -%}
+  <p class="rr-fit">Add at least one Top block and one Bottoms block and select their products to show the outfit builder.</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .rr-fit {
+    --rr-paper: #f3efe7;
+    --rr-ink: #181714;
+    --rr-muted: #575047;
+    --rr-line: #d4cdc1;
+    --rr-heading: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+    box-sizing: border-box;
+    display: block;
+    padding: clamp(28px, 5vw, 66px) max(16px, calc((100% - 1250px) / 2));
+    background: var(--rr-paper);
+    color: var(--rr-ink);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .rr-fit *, .rr-fit *::before, .rr-fit *::after { box-sizing: border-box; }
+  .rr-fit [hidden] { display: none !important; }
+  .rr-fit a { color: inherit; }
+  .rr-fit button, .rr-fit select { color: inherit; font: inherit; }
+  .rr-fit button:not(:disabled), .rr-fit select:not(:disabled) { cursor: pointer; }
+  .rr-fit :focus-visible { outline: 2px solid var(--rr-accent); outline-offset: 3px; }
+  .rr-fit h2, .rr-fit h3, .rr-fit p, .rr-fit figure { margin: 0; }
+
+  .rr-fit__intro, .rr-fit__panel-head, .rr-fit__presets, .rr-fit__total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rr-fit__intro { align-items: end; gap: 24px; padding-bottom: 21px; border-bottom: 1px solid var(--rr-ink); }
+  .rr-fit h2, .rr-fit h3, .rr-fit__scene-title strong, .rr-fit__total strong {
+    color: var(--rr-ink);
+    font-family: var(--rr-heading);
+    font-weight: 700;
+    line-height: .95;
+  }
+
+  .rr-fit h2 { font-size: clamp(46px, 8vw, 112px); letter-spacing: -.02em; text-transform: uppercase; }
+  .rr-fit h2 em { color: var(--rr-accent); font-style: normal; }
+  .rr-fit__intro p { max-width: 250px; color: var(--rr-muted); }
+  .rr-fit__layout { display: grid; grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 55px); margin-top: 22px; }
+  .rr-fit__scene { position: relative; isolation: isolate; height: clamp(370px, 43vw, 560px); overflow: hidden; background: radial-gradient(ellipse at 53% 34%, #e1d9ca, #c5b9a7); }
+  .rr-fit__scene::after { content: ""; position: absolute; inset: 14px; border: 1px solid #f8f3e780; pointer-events: none; }
+  .rr-fit__scene-title { position: absolute; z-index: 5; top: 25px; left: 26px; }
+  .rr-fit__scene-title strong { display: block; margin-top: 4px; font-size: clamp(22px, 3vw, 42px); text-transform: uppercase; }
+  .rr-fit__piece { position: absolute; object-fit: contain; filter: drop-shadow(6px 11px 8px #372a2150); }
+  .rr-fit__piece--top { z-index: 3; top: 17%; left: 7%; width: 57%; height: 58%; transform: rotate(-12deg); }
+  .rr-fit__piece--bottom { z-index: 2; top: 16%; right: 6%; width: 48%; height: 78%; transform: rotate(14deg); }
+  .rr-fit__piece--cap { z-index: 4; bottom: 7%; left: 13%; width: 29%; height: 28%; transform: rotate(-15deg); }
+  .rr-fit__presets { align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .rr-fit__label { color: var(--rr-muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .rr-fit__presets button { min-height: 40px; padding: 7px 9px; border: 1px solid transparent; background: transparent; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .rr-fit__presets button[aria-pressed="true"] { border-color: var(--rr-ink); }
+  .rr-fit__panel-head { padding-bottom: 10px; border-bottom: 1px solid var(--rr-ink); }
+  .rr-fit h3 { font-size: clamp(32px, 4vw, 43px); text-transform: uppercase; }
+  .rr-fit__row { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; gap: 11px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rr-line); }
+  .rr-fit__thumb { display: grid; place-items: center; width: 66px; height: 73px; background: #e5ddd0; }
+  .rr-fit__thumb img { width: 85%; height: 85%; object-fit: contain; }
+  .rr-fit__kind { color: var(--rr-accent); }
+  .rr-fit__details a { display: inline-block; margin-top: 3px; font-weight: 700; text-decoration: none; }
+  .rr-fit__details a:hover { text-decoration: underline; }
+  .rr-fit__price { align-self: start; margin-top: 14px; white-space: nowrap; font-size: 12px; font-weight: 700; }
+  .rr-fit__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 4px; }
+  .rr-fit__controls select, .rr-fit__controls button { min-height: 40px; font-size: 12px; }
+  .rr-fit__controls select { max-width: 100%; padding: 1px 7px; border: 1px solid #9b9080; border-radius: 0; background: transparent; }
+  .rr-fit__controls button { padding: 0 2px; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+  .rr-fit__unavailable { color: var(--rr-muted); font-size: 12px; }
+  .rr-fit__total { margin-top: 16px; }
+  .rr-fit__total strong { font-size: 33px; }
+  .rr-fit__submit { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; margin-top: 12px; padding: 9px 15px; border: 0; background: var(--rr-accent); color: #fffaf2 !important; font-weight: 700 !important; letter-spacing: .08em; text-transform: uppercase; }
+  .rr-fit__submit:disabled { opacity: .65; }
+  .rr-fit__submit:not(:disabled):hover { filter: brightness(.86); }
+  .rr-fit__arrow { position: relative; flex: 0 0 18px; height: 18px; }
+  .rr-fit__arrow::before { content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-top: 1px solid; border-right: 1px solid; }
+  .rr-fit__arrow::after { content: ""; position: absolute; top: 8px; right: 0; width: 17px; border-top: 1px solid; transform: rotate(-45deg); }
+  .rr-fit [data-feedback] { margin-top: 10px; }
+  .rr-fit__feedback { color: var(--rr-accent); }
+  @media (max-width: 749px) {
+    .rr-fit__intro { display: block; padding-bottom: 14px; }
+    .rr-fit__intro p { max-width: none; margin-top: 10px; }
+    .rr-fit__layout { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 15px; }
+    .rr-fit__scene { height: clamp(310px, 101vw, 485px); }
+    .rr-fit__row { grid-template-columns: 53px minmax(0, 1fr) auto; }
+    .rr-fit__thumb { width: 53px; height: 63px; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('rr-build-a-fit')) {
+    customElements.define('rr-build-a-fit', class extends HTMLElement {
+      connectedCallback() {
+        if (this.ready) {
+          window.addEventListener('pageshow', this.restoreCartButton);
+          return;
+        }
+
+        const builder = this.querySelector('[data-builder]');
+        if (!builder) return;
+
+        const pieces = { top: [], bottom: [], cap: [] };
+        const rows = {};
+        const previews = {};
+        const active = { top: 0, bottom: 0, cap: 0 };
+        const savedVariants = new Map();
+        const presetButtons = [...this.querySelectorAll('[data-preset]')];
+
+        for (const template of this.querySelectorAll('template[data-piece]')) {
+          const options = [...template.content.querySelectorAll('option')];
+          const available = options.filter(option => !option.disabled);
+          pieces[template.dataset.piece].push({
+            ...template.dataset,
+            options,
+            available,
+            startingPrice: Math.min(...available.map(option => Number(option.dataset.price)))
+          });
+        }
+        if (!pieces.top.length || !pieces.bottom.length) return;
+        this.ready = true;
+
+        const categories = ['top', 'bottom', 'cap'].filter(category => pieces[category].length);
+        const form = this.querySelector('form');
+        const submit = form.querySelector('button[type="submit"]');
+        const submitLabel = submit.querySelector('[data-submit-label]');
+        const feedback = form.querySelector('[data-feedback]');
+        const errorMessage = form.querySelector('[data-error]');
+        const lookName = this.querySelector('[data-look-name]');
+        const total = form.querySelector('[data-total]');
+        const count = form.querySelector('[data-count]');
+        const money = new Intl.NumberFormat(this.dataset.locale || document.documentElement.lang || 'en', {
+          style: 'currency',
+          currency: this.dataset.currency,
+          currencyDisplay: 'narrowSymbol'
+        });
+
+        const formatPrice = cents => money.format(cents / 100);
+        const current = category => pieces[category][active[category]];
+        const capStartsIncluded = this.dataset.includeCap === 'true' && Boolean(current('cap')?.available.length);
+        let capIncluded = capStartsIncluded;
+        let preset = 0;
+        let pending = false;
+        let checkCart = false;
+        let completed = false;
+
+        const updateImage = (image, src, alt, visible) => {
+          image.hidden = !src || !visible;
+          if (!image.hidden && image.getAttribute('src') !== src) image.src = src;
+          image.alt = alt;
+        };
+
+        const render = () => {
+          let subtotal = 0;
+          let estimate = false;
+          let unavailable = false;
+          let pieceCount = 0;
+          const items = new Map();
+
+          for (const category of categories) {
+            const product = current(category);
+            const row = rows[category];
+            const select = row.querySelector('[data-variant]');
+            const included = category !== 'cap' || capIncluded;
+            const available = product.available.length > 0;
+            const hasOptions = product.single !== 'true';
+            const title = row.querySelector('[data-title]');
+            const image = row.querySelector('img');
+
+            row.hidden = false;
+            title.textContent = product.title;
+            title.href = product.url;
+            select.hidden = !hasOptions || !included || !available;
+            select.required = !select.hidden;
+            select.disabled = select.hidden || pending;
+
+            if (select.dataset.product !== product.url) {
+              const placeholder = new Option('Select size / option', '');
+              placeholder.disabled = true;
+              select.replaceChildren(placeholder, ...product.options.map(option => option.cloneNode(true)));
+              select.dataset.product = product.url;
+            }
+            select.value = savedVariants.get(product.url) || '';
+            const selected = hasOptions ? [...select.selectedOptions].find(option => option.value) : product.available[0];
+            const price = selected ? Number(selected.dataset.price) : product.startingPrice;
+            const pricePrefix = !selected && product.available.some(option => Number(option.dataset.price) !== price) ? 'From ' : '';
+
+            row.querySelector('[data-unavailable]').hidden = available;
+            row.querySelector('[data-price]').textContent = available ? pricePrefix + formatPrice(price) : '';
+            const photo = selected?.dataset.photo || product.photo;
+            updateImage(image, photo, '', true);
+            updateImage(previews[category], photo, product.title, included);
+
+            const swap = row.querySelector('[data-swap]');
+            if (swap) {
+              swap.hidden = pieces[category].length < 2;
+              swap.disabled = pending;
+            }
+            const toggle = row.querySelector('[data-toggle]');
+            if (toggle) {
+              toggle.textContent = capIncluded ? 'Remove cap' : 'Add cap';
+              toggle.disabled = !available || pending;
+            }
+            if (!included) continue;
+            pieceCount += 1;
+            unavailable ||= !available;
+            estimate ||= pricePrefix !== '';
+            if (available) subtotal += price;
+            if (selected) {
+              const id = Number(selected.value);
+              items.set(id, (items.get(id) || 0) + 1);
+            }
+          }
+
+          total.textContent = unavailable ? '—' : (estimate ? 'From ' : '') + formatPrice(subtotal);
+          count.textContent = pieceCount + ' pieces';
+          submit.disabled = pending || checkCart || unavailable;
+          submitLabel.textContent = pending ? 'Adding…' : 'Add fit to bag';
+          lookName.textContent = preset === null ? 'Your custom fit' : presetButtons[preset].textContent.trim();
+          for (const [index, button] of presetButtons.entries()) {
+            button.disabled = pending;
+            button.setAttribute('aria-pressed', String(index === preset));
+          }
+          return [...items].map(([id, quantity]) => ({ id, quantity }));
+        };
+
+        for (const category of categories) {
+          const row = this.querySelector('[data-row="' + category + '"]');
+          rows[category] = row;
+          previews[category] = this.querySelector('[data-preview="' + category + '"]');
+          row.querySelector('[data-swap]')?.addEventListener('click', () => {
+            active[category] = (active[category] + 1) % pieces[category].length;
+            preset = null;
+            render();
+          });
+          row.querySelector('[data-toggle]')?.addEventListener('click', () => {
+            capIncluded = !capIncluded;
+            preset = null;
+            render();
+          });
+          row.querySelector('[data-variant]').addEventListener('change', event => {
+            savedVariants.set(current(category).url, event.target.value);
+            render();
+          });
+        }
+
+        this.querySelector('[data-presets]').hidden = pieces.top.length < 2 && pieces.bottom.length < 2;
+        for (const [index, button] of presetButtons.entries()) {
+          button.addEventListener('click', () => {
+            active.top = Math.min(index, pieces.top.length - 1);
+            active.bottom = Math.min(index, pieces.bottom.length - 1);
+            capIncluded = capStartsIncluded;
+            preset = index;
+            render();
+          });
+        }
+
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          if (pending || checkCart || submit.disabled || !form.reportValidity()) return;
+          const items = render();
+          pending = true;
+          feedback.hidden = true;
+          render();
+
+          try {
+            const response = await fetch(this.dataset.cartAdd, {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ items })
+            });
+            const result = await response.json();
+            if (!response.ok || !Array.isArray(result.items)) {
+              const detail = typeof result.description === 'string' ? result.description : '';
+              throw new Error(detail);
+            }
+            completed = true;
+            window.location.assign(this.dataset.cart);
+          } catch (error) {
+            // A stock or network error can arrive after the cart changed.
+            checkCart = true;
+            const detail = error.message && !(error instanceof TypeError || error instanceof SyntaxError) ? error.message + ' ' : '';
+            errorMessage.textContent = detail + 'Check your bag before adding these pieces again.';
+            feedback.hidden = false;
+            pending = false;
+            render();
+          }
+        });
+
+        this.restoreCartButton = event => {
+          if (!event.persisted || !completed) return;
+          pending = false;
+          completed = false;
+          render();
+        };
+        window.addEventListener('pageshow', this.restoreCartButton);
+
+        render();
+        builder.hidden = false;
+      }
+
+      disconnectedCallback() {
+        if (this.restoreCartButton) window.removeEventListener('pageshow', this.restoreCartButton);
+      }
+    });
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Build a Fit",
+  "tag": "section",
+  "enabled_on": { "templates": ["index", "page", "product"] },
+  "max_blocks": 9,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Build a" },
+    { "type": "text", "id": "accent_word", "label": "Heading accent", "default": "fit." },
+    { "type": "text", "id": "description", "label": "Description", "default": "Pick a top, pair it with bottoms, and finish with a cap." },
+    { "type": "text", "id": "first_look", "label": "First outfit name", "default": "The Daily Fit" },
+    { "type": "text", "id": "second_look", "label": "Second outfit name", "default": "Weekend Fit" },
+    { "type": "color", "id": "accent", "label": "Accent colour", "default": "#792824" },
+    { "type": "checkbox", "id": "include_cap", "label": "Include cap in starter outfits", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "top",
+      "name": "Top",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "image_picker", "id": "flat_lay", "label": "Flat-lay image", "info": "Optional. Use a transparent cutout for the outfit preview." }
+      ]
+    },
+    {
+      "type": "bottom",
+      "name": "Bottoms",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "image_picker", "id": "flat_lay", "label": "Flat-lay image", "info": "Optional. Use a transparent cutout for the outfit preview." }
+      ]
+    },
+    {
+      "type": "cap",
+      "name": "Optional cap",
+      "limit": 1,
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "image_picker", "id": "flat_lay", "label": "Flat-lay image", "info": "Optional. Use a transparent cutout for the outfit preview." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Build a Fit",
+      "blocks": [
+        { "type": "top" },
+        { "type": "top" },
+        { "type": "bottom" },
+        { "type": "bottom" },
+        { "type": "cap" }
+      ]
+    }
+  ]
+}
+{% endschema %}
