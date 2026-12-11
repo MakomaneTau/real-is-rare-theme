@@ -29,7 +29,7 @@
     {% endif %}
   >
     <header class="rr-fit__intro">
-      <h2>{{ section.settings.heading | escape }} <em>{{ section.settings.accent_word | escape }}</em></h2>
+      <h2 class="rir-section__heading">{{ section.settings.heading | escape }} <em>{{ section.settings.accent_word | escape }}</em></h2>
       {%- if section.settings.description != blank -%}
         <p>{{ section.settings.description | escape }}</p>
       {%- endif -%}
@@ -161,12 +161,12 @@
     --rr-line: color-mix(in srgb, var(--rr-ink) 22%, var(--rr-paper));
     --rr-accent: var(--rr-custom-accent, var(--rr-muted));
     --rr-button: var(--rr-custom-accent, var(--color-primary-button-background, var(--rr-ink)));
-    --rr-heading: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
     box-sizing: border-box;
     display: block;
     padding: clamp(28px, 5vw, 66px) max(16px, calc((100% - 1250px) / 2));
     background: var(--rr-paper);
     color: var(--rr-ink);
+    font-family: var(--font-paragraph--family);
     font-size: 14px;
     line-height: 1.45;
   }
@@ -187,14 +187,18 @@
   }
 
   .rr-fit__intro { align-items: end; gap: 24px; padding-bottom: 21px; border-bottom: 1px solid var(--rr-ink); }
-  .rr-fit h2, .rr-fit h3, .rr-fit__scene-title strong, .rr-fit__total strong {
+  .rr-fit h3, .rr-fit__scene-title strong, .rr-fit__total strong {
     color: var(--rr-ink);
-    font-family: var(--rr-heading);
-    font-weight: 700;
     line-height: .95;
   }
 
-  .rr-fit h2 { font-size: clamp(46px, 8vw, 112px); letter-spacing: -.02em; text-transform: uppercase; }
+  .rr-fit__scene-title strong, .rr-fit__total strong {
+    font-family: var(--font-heading--family);
+    font-style: var(--font-heading--style);
+    font-weight: var(--font-heading--weight);
+  }
+
+  .rr-fit h2 { color: var(--rr-ink); }
   .rr-fit h2 em { color: var(--rr-accent); font-style: normal; }
   .rr-fit__intro p { max-width: 250px; color: var(--rr-muted); }
   .rr-fit__layout { display: grid; grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 55px); margin-top: 22px; }
@@ -265,9 +269,9 @@
     background-position: right center !important;
     background-size: 100% 100% !important;
     color: var(--color-primary-button-text, var(--rr-paper));
+    font-family: var(--button-font-family-primary);
     font-weight: 700 !important;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    text-transform: var(--button-text-case-primary);
   }
   .rr-fit__submit:disabled { opacity: .65; }
   .rr-fit button.rr-fit__submit:not(:disabled):is(:hover, :focus-visible) {

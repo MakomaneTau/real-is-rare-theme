@@ -46,7 +46,7 @@
         </div>
       {% endif %}
       <div class="rir-statement-tee__copy">
-        <h2 id="StatementTee-{{ section.id }}" class="rir-statement-tee__heading">
+        <h2 id="StatementTee-{{ section.id }}" class="rir-section__heading rir-statement-tee__heading">
           {{ section.settings.heading | escape }}
         </h2>
         {% if section.settings.description != blank %}
@@ -69,7 +69,7 @@
   .rir-statement-tee {
     background: #f4f4f2;
     color: #111;
-    font-family: var(--font-body--family);
+    font-family: var(--font-paragraph--family);
     padding-block: 56px 48px;
   }
 
@@ -104,16 +104,8 @@
   }
 
   .rir-statement-tee__heading {
-    max-width: 5.5em;
     margin: 0;
     color: inherit;
-    font-family: var(--rir-display-family, Impact, 'Arial Narrow', sans-serif);
-    font-style: normal;
-    font-weight: var(--rir-display-weight, 700);
-    font-size: clamp(88px, 7vw, 104px);
-    line-height: .92;
-    letter-spacing: -.025em;
-    text-transform: uppercase;
     overflow-wrap: anywhere;
   }
 
@@ -142,11 +134,13 @@
     border: 1px solid transparent;
     background-color: transparent;
     color: #fff;
+    font-family: var(--button-font-family-primary);
     font-size: 16px;
     font-weight: 700;
     line-height: 1.4;
     text-align: center;
     text-decoration: none;
+    text-transform: var(--button-text-case-primary);
   }
 
   .rir-statement-tee__cta.button-fill {
@@ -174,10 +168,6 @@
     .rir-statement-tee__inner {
       grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
     }
-
-    .rir-statement-tee__heading {
-      font-size: clamp(76px, 10.7vw, 96px);
-    }
   }
 
   @media (max-width: 749px) {
@@ -194,11 +184,6 @@
 
     .rir-statement-tee__gallery {
       gap: 12px;
-    }
-
-    .rir-statement-tee__heading {
-      max-width: none;
-      font-size: clamp(40px, 14vw, 70px);
     }
 
     .rir-statement-tee__description {
