@@ -52,16 +52,17 @@ if (main && 'IntersectionObserver' in window && 'animate' in Element.prototype &
     // Keep section wrappers and their backgrounds in place.
     const rise = element.matches(cardSelector) || (isHomepage && element.matches(homepageContent));
     const hero = isHomepage && element.matches('.hero__content-wrapper');
-    const distance = isHomepage && (hero || !scrollContainerMediaQuery.matches) ? 12 : 20;
+    const distance = isHomepage ? (hero || !scrollContainerMediaQuery.matches ? 8 : 14) : 20;
+    const startingOpacity = isHomepage ? (hero ? 0.85 : 0.35) : 0;
     const animation = element.animate(
       [
-        { opacity: hero ? 0.8 : 0, ...(rise ? { translate: `0 ${distance}px` } : {}) },
+        { opacity: startingOpacity, ...(rise ? { translate: `0 ${distance}px` } : {}) },
         { opacity: 1, ...(rise ? { translate: '0 0' } : {}) },
       ],
       {
         duration: isHomepage ? 1000 : 600,
         delay,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        easing: isHomepage ? 'cubic-bezier(0.37, 0, 0.25, 1)' : 'cubic-bezier(0.22, 1, 0.36, 1)',
         fill: 'backwards',
       }
     );
