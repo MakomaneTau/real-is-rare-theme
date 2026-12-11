@@ -24,7 +24,9 @@
     data-currency="{{ currency | escape }}"
     data-locale="{{ locale_code | escape }}"
     data-include-cap="{{ section.settings.include_cap }}"
-    style="--rr-accent: {{ section.settings.accent }};"
+    {% if section.settings.accent != blank %}
+      style="--rr-custom-accent: {{ section.settings.accent }};"
+    {% endif %}
   >
     <header class="rr-fit__intro">
       <h2>{{ section.settings.heading | escape }} <em>{{ section.settings.accent_word | escape }}</em></h2>
@@ -153,10 +155,12 @@
 
 {% stylesheet %}
   .rr-fit {
-    --rr-paper: #f3efe7;
-    --rr-ink: #181714;
-    --rr-muted: #575047;
-    --rr-line: #d4cdc1;
+    --rr-paper: var(--color-background, #ffffff);
+    --rr-ink: var(--color-foreground, #070707);
+    --rr-muted: color-mix(in srgb, var(--rr-ink) 72%, var(--rr-paper));
+    --rr-line: color-mix(in srgb, var(--rr-ink) 22%, var(--rr-paper));
+    --rr-accent: var(--rr-custom-accent, var(--rr-muted));
+    --rr-button: var(--rr-custom-accent, var(--color-primary-button-background, var(--rr-ink)));
     --rr-heading: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
     box-sizing: border-box;
     display: block;
@@ -194,11 +198,17 @@
   .rr-fit h2 em { color: var(--rr-accent); font-style: normal; }
   .rr-fit__intro p { max-width: 250px; color: var(--rr-muted); }
   .rr-fit__layout { display: grid; grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 55px); margin-top: 22px; }
-  .rr-fit__scene { position: relative; isolation: isolate; height: clamp(370px, 43vw, 560px); overflow: hidden; background: radial-gradient(ellipse at 53% 34%, #e1d9ca, #c5b9a7); }
-  .rr-fit__scene::after { content: ""; position: absolute; inset: 14px; border: 1px solid #f8f3e780; pointer-events: none; }
+  .rr-fit__scene {
+    position: relative;
+    isolation: isolate;
+    height: clamp(370px, 43vw, 560px);
+    overflow: hidden;
+    background: radial-gradient(ellipse at 53% 34%, color-mix(in srgb, var(--rr-ink) 9%, var(--rr-paper)), var(--rr-line));
+  }
+  .rr-fit__scene::after { content: ""; position: absolute; inset: 14px; border: 1px solid color-mix(in srgb, var(--rr-paper) 65%, transparent); pointer-events: none; }
   .rr-fit__scene-title { position: absolute; z-index: 5; top: 25px; left: 26px; }
   .rr-fit__scene-title strong { display: block; margin-top: 4px; font-size: clamp(22px, 3vw, 42px); text-transform: uppercase; }
-  .rr-fit__piece { position: absolute; object-fit: contain; filter: drop-shadow(6px 11px 8px #372a2150); }
+  .rr-fit__piece { position: absolute; object-fit: contain; filter: drop-shadow(6px 11px 8px color-mix(in srgb, var(--rr-ink) 32%, transparent)); }
   .rr-fit__piece--top { z-index: 3; top: 17%; left: 7%; width: 57%; height: 58%; transform: rotate(-12deg); }
   .rr-fit__piece--bottom { z-index: 2; top: 16%; right: 6%; width: 48%; height: 78%; transform: rotate(14deg); }
   .rr-fit__piece--cap { z-index: 4; bottom: 7%; left: 13%; width: 29%; height: 28%; transform: rotate(-15deg); }
@@ -209,7 +219,7 @@
   .rr-fit__panel-head { padding-bottom: 10px; border-bottom: 1px solid var(--rr-ink); }
   .rr-fit h3 { font-size: clamp(32px, 4vw, 43px); text-transform: uppercase; }
   .rr-fit__row { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 11px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rr-line); }
-  .rr-fit__thumb { display: grid; place-items: center; width: 66px; height: 73px; background: #e5ddd0; }
+  .rr-fit__thumb { display: grid; place-items: center; width: 66px; height: 73px; background: color-mix(in srgb, var(--rr-ink) 12%, var(--rr-paper)); }
   .rr-fit__thumb img { width: 85%; height: 85%; object-fit: contain; }
   .rr-fit__kind { color: var(--rr-accent); }
   .rr-fit__item-heading { display: flex; align-items: baseline; gap: 8px; margin-top: 3px; }
@@ -219,7 +229,7 @@
   .rr-fit__price:empty { display: none; }
   .rr-fit__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 4px; }
   .rr-fit__controls select, .rr-fit__controls button { min-height: 40px; font-size: 12px; }
-  .rr-fit__controls select { max-width: 100%; padding: 1px 7px; border: 1px solid #9b9080; border-radius: 0; background: transparent; }
+  .rr-fit__controls select { max-width: 100%; padding: 1px 7px; border: 1px solid var(--color-input-border, var(--rr-muted)); border-radius: 0; background: transparent; }
   .rr-fit__controls button { padding: 0 2px; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
   .rr-fit__choices { grid-column: 1 / -1; display: grid; gap: 6px; }
   .rr-fit__choice {
@@ -240,9 +250,9 @@
   .rr-fit__unavailable { color: var(--rr-muted); font-size: 12px; }
   .rr-fit__total { margin-top: 16px; }
   .rr-fit__total strong { font-size: 33px; }
-  .rr-fit__submit { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; margin-top: 12px; padding: 9px 15px; border: 0; background: var(--rr-accent); color: #fffaf2 !important; font-weight: 700 !important; letter-spacing: .08em; text-transform: uppercase; }
+  .rr-fit button.rr-fit__submit { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; margin-top: 12px; padding: 9px 15px; border: 0; background: var(--rr-button); color: var(--color-primary-button-text, var(--rr-paper)); font-weight: 700 !important; letter-spacing: .08em; text-transform: uppercase; }
   .rr-fit__submit:disabled { opacity: .65; }
-  .rr-fit__submit:not(:disabled):hover { filter: brightness(.86); }
+  .rr-fit button.rr-fit__submit:not(:disabled):hover { background: color-mix(in srgb, var(--rr-button) 80%, var(--rr-paper)); }
   .rr-fit__arrow { position: relative; flex: 0 0 18px; height: 18px; }
   .rr-fit__arrow::before { content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-top: 1px solid; border-right: 1px solid; }
   .rr-fit__arrow::after { content: ""; position: absolute; top: 8px; right: 0; width: 17px; border-top: 1px solid; transform: rotate(-45deg); }
@@ -550,7 +560,7 @@
     { "type": "text", "id": "description", "label": "Description", "default": "Pick a top, pair it with bottoms, and finish with a cap." },
     { "type": "text", "id": "first_look", "label": "First outfit name", "default": "The Daily Fit" },
     { "type": "text", "id": "second_look", "label": "Second outfit name", "default": "Weekend Fit" },
-    { "type": "color", "id": "accent", "label": "Accent colour", "default": "#792824" },
+    { "type": "color", "id": "accent", "label": "Accent colour", "info": "Leave blank to use the theme palette." },
     { "type": "checkbox", "id": "include_cap", "label": "Include cap in starter outfits", "default": true }
   ],
   "blocks": [
