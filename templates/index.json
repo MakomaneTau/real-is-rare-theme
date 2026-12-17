@@ -215,117 +215,14 @@
         "padding-block-end": 0
       }
     },
-    "build_a_fit": {
-      "type": "build-a-fit",
-      "blocks": {
-        "top_white": {
-          "type": "top",
-          "settings": {
-            "product": "real-is-rare-statement-t-shirt-white"
-          }
-        },
-        "top_black": {
-          "type": "top",
-          "settings": {
-            "product": "real-is-rare-statement-t-shirt-black"
-          }
-        },
-        "top_distressed_tank_black": {
-          "type": "top",
-          "settings": {
-            "product": "distressed-sleeveless-tank-top-black"
-          }
-        },
-        "top_distressed_tank_white": {
-          "type": "top",
-          "settings": {
-            "product": "distressed-sleeveless-tank-top-black-1"
-          }
-        },
-        "top_rare_friday_black": {
-          "type": "top",
-          "settings": {
-            "product": "rare-friday-t-shirt-black"
-          }
-        },
-        "top_rare_friday_white": {
-          "type": "top",
-          "settings": {
-            "product": "rare-friday-t-shirt-white"
-          }
-        },
-        "bottom_pants": {
-          "type": "bottom",
-          "settings": {
-            "product": "uncuffed-cargo-pants-black"
-          }
-        },
-        "bottom_shorts": {
-          "type": "bottom",
-          "settings": {
-            "product": "drawstring-cargo-shorts-black"
-          }
-        },
-        "bottom_puzzle_track_pants": {
-          "type": "bottom",
-          "settings": {
-            "product": "puzzle-track-pants-black-x-white"
-          }
-        },
-        "bottom_mafia_tracksuit_pants": {
-          "type": "bottom",
-          "settings": {
-            "product": "mafia-tracksuit-pants"
-          }
-        },
-        "cap_black": {
-          "type": "cap",
-          "settings": {
-            "product": "panel-cap-black"
-          }
-        },
-        "cap_white": {
-          "type": "cap",
-          "settings": {
-            "product": "panel-cap-white"
-          }
-        }
-      },
-      "block_order": [
-        "top_white",
-        "top_black",
-        "top_distressed_tank_black",
-        "top_distressed_tank_white",
-        "top_rare_friday_black",
-        "top_rare_friday_white",
-        "bottom_pants",
-        "bottom_shorts",
-        "bottom_puzzle_track_pants",
-        "bottom_mafia_tracksuit_pants",
-        "cap_black",
-        "cap_white"
-      ],
-      "settings": {}
-    },
     "rir_statement_tee": {
       "type": "rir-statement-tee",
       "settings": {
         "product": "real-is-rare-statement-t-shirt-white",
-        "secondary_product": "real-is-rare-statement-t-shirt-black"
-      }
-    },
-    "rir_just_dropped": {
-      "type": "rir-just-dropped",
-      "settings": {
-        "eyebrow": "NEW RELEASES / JUST DROPPED",
-        "heading": "JUST DROPPED.",
-        "subtitle": "The latest from Real is Rare.",
-        "collection": "new-releases",
-        "cta_label": "SHOP THE DROP",
-        "cta_link": "",
-        "show_badges": true,
-        "tile_background": "#f4f4f2",
-        "card_count": "4"
+        "secondary_product": "real-is-rare-statement-t-shirt-black",
+        "heading": "The Statement Tee",
+        "description": "Small mark on the front. Real is Rare across the back.",
+        "cta_label": "Shop the Statement Tee"
       }
     },
     "collection_list_kVhprE": {
@@ -449,22 +346,116 @@
         "padding-block-end": 2
       }
     },
-    "rir_stay_in_rotation": {
-      "type": "rir-stay-in-rotation",
+    "rir_just_dropped": {
+      "type": "rir-just-dropped",
       "settings": {
-        "eyebrow": "THE EVERYDAY ROTATION",
-        "heading": "STAY IN ROTATION.",
-        "subtitle": "Selected pieces for your everyday rotation.",
-        "collection": "all-season-essentials",
-        "cta_label": "SHOP ALL PIECES",
+        "eyebrow": "NEW RELEASES / JUST DROPPED",
+        "heading": "JUST DROPPED.",
+        "subtitle": "The latest from Real is Rare.",
+        "collection": "new-releases",
+        "cta_label": "SHOP THE DROP",
         "cta_link": "",
         "show_badges": true,
         "tile_background": "#f4f4f2",
-        "card_count": 4,
-        "pants_collection": "track-pants-sweatpants",
-        "outerwear_collection": "jackets",
-        "sets_collection": "tracksuits-sets",
-        "empty_text": "No pieces in this selection yet. Explore All Pieces."
+        "card_count": "4"
+      }
+    },
+    "build_a_fit": {
+      "type": "build-a-fit",
+      "blocks": {
+        "top_white": {
+          "type": "top",
+          "settings": {
+            "product": "real-is-rare-statement-t-shirt-white"
+          }
+        },
+        "top_black": {
+          "type": "top",
+          "settings": {
+            "product": "real-is-rare-statement-t-shirt-black"
+          }
+        },
+        "top_distressed_tank_black": {
+          "type": "top",
+          "settings": {
+            "product": "distressed-sleeveless-tank-top-black"
+          }
+        },
+        "top_distressed_tank_white": {
+          "type": "top",
+          "settings": {
+            "product": "distressed-sleeveless-tank-top-black-1"
+          }
+        },
+        "top_rare_friday_black": {
+          "type": "top",
+          "settings": {
+            "product": "rare-friday-t-shirt-black"
+          }
+        },
+        "top_rare_friday_white": {
+          "type": "top",
+          "settings": {
+            "product": "rare-friday-t-shirt-white"
+          }
+        },
+        "bottom_pants": {
+          "type": "bottom",
+          "settings": {
+            "product": "uncuffed-cargo-pants-black"
+          }
+        },
+        "bottom_shorts": {
+          "type": "bottom",
+          "settings": {
+            "product": "drawstring-cargo-shorts-black"
+          }
+        },
+        "bottom_puzzle_track_pants": {
+          "type": "bottom",
+          "settings": {
+            "product": "puzzle-track-pants-black-x-white"
+          }
+        },
+        "bottom_mafia_tracksuit_pants": {
+          "type": "bottom",
+          "settings": {
+            "product": "mafia-tracksuit-pants"
+          }
+        },
+        "cap_black": {
+          "type": "cap",
+          "settings": {
+            "product": "panel-cap-black"
+          }
+        },
+        "cap_white": {
+          "type": "cap",
+          "settings": {
+            "product": "panel-cap-white"
+          }
+        }
+      },
+      "block_order": [
+        "top_white",
+        "top_black",
+        "top_distressed_tank_black",
+        "top_distressed_tank_white",
+        "top_rare_friday_black",
+        "top_rare_friday_white",
+        "bottom_pants",
+        "bottom_shorts",
+        "bottom_puzzle_track_pants",
+        "bottom_mafia_tracksuit_pants",
+        "cap_black",
+        "cap_white"
+      ],
+      "settings": {
+        "heading": "Build a",
+        "accent_word": "fit.",
+        "description": "Pick a top, pair it with bottoms, and finish with a cap.",
+        "accent": "",
+        "include_cap": true
       }
     },
     "shop_the_look": {
@@ -501,18 +492,22 @@
         "link": ""
       }
     },
-    "product_list_AU6www": {
-      "type": "rir-preorders",
-      "name": "Pre-Orders",
+    "rir_stay_in_rotation": {
+      "type": "rir-stay-in-rotation",
       "settings": {
-        "eyebrow": "MADE TO ORDER",
-        "heading": "PRE-ORDERS.",
-        "subtitle": "Made just for you.",
-        "collection": "preorders",
-        "cta_label": "EXPLORE PRE-ORDERS",
+        "eyebrow": "THE EVERYDAY ROTATION",
+        "heading": "STAY IN ROTATION.",
+        "subtitle": "Selected pieces for your everyday rotation.",
+        "collection": "all-season-essentials",
+        "cta_label": "SHOP ALL PIECES",
         "cta_link": "",
+        "show_badges": true,
         "tile_background": "#f4f4f2",
-        "card_count": 8
+        "card_count": 4,
+        "pants_collection": "track-pants-sweatpants",
+        "outerwear_collection": "jackets",
+        "sets_collection": "tracksuits-sets",
+        "empty_text": "No pieces in this selection yet. Explore All Pieces."
       }
     },
     "17888280657471e07b": {
@@ -643,6 +638,20 @@
         "intro": "",
         "link_label": "View Quest T-Shirt",
         "link": "shopify://products/world-cup-quest-jersey"
+      }
+    },
+    "product_list_AU6www": {
+      "type": "rir-preorders",
+      "name": "Pre-Orders",
+      "settings": {
+        "eyebrow": "MADE TO ORDER",
+        "heading": "PRE-ORDERS.",
+        "subtitle": "Made just for you.",
+        "collection": "preorders",
+        "cta_label": "EXPLORE PRE-ORDERS",
+        "cta_link": "",
+        "tile_background": "#f4f4f2",
+        "card_count": 8
       }
     },
     "product_list_xbHyBT": {
@@ -821,6 +830,7 @@
           ]
         }
       },
+      "disabled": true,
       "name": "t:names.products_grid",
       "settings": {
         "collection": "featured-products-carousel",
@@ -857,15 +867,15 @@
   "order": [
     "1788961065d79ed462",
     "hero_iyt6zg",
-    "build_a_fit",
     "rir_statement_tee",
-    "rir_just_dropped",
     "collection_list_kVhprE",
-    "rir_stay_in_rotation",
+    "rir_just_dropped",
+    "build_a_fit",
     "shop_the_look",
-    "product_list_AU6www",
+    "rir_stay_in_rotation",
     "17888280657471e07b",
     "campaign_pair",
+    "product_list_AU6www",
     "product_list_xbHyBT",
     "rir_brand_manifesto"
   ]
