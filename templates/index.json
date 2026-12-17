@@ -230,6 +230,30 @@
             "product": "real-is-rare-statement-t-shirt-black"
           }
         },
+        "top_distressed_tank_black": {
+          "type": "top",
+          "settings": {
+            "product": "distressed-sleeveless-tank-top-black"
+          }
+        },
+        "top_distressed_tank_white": {
+          "type": "top",
+          "settings": {
+            "product": "distressed-sleeveless-tank-top-black-1"
+          }
+        },
+        "top_rare_friday_black": {
+          "type": "top",
+          "settings": {
+            "product": "rare-friday-t-shirt-black"
+          }
+        },
+        "top_rare_friday_white": {
+          "type": "top",
+          "settings": {
+            "product": "rare-friday-t-shirt-white"
+          }
+        },
         "bottom_pants": {
           "type": "bottom",
           "settings": {
@@ -242,19 +266,44 @@
             "product": "drawstring-cargo-shorts-black"
           }
         },
+        "bottom_puzzle_track_pants": {
+          "type": "bottom",
+          "settings": {
+            "product": "puzzle-track-pants-black-x-white"
+          }
+        },
+        "bottom_mafia_tracksuit_pants": {
+          "type": "bottom",
+          "settings": {
+            "product": "mafia-tracksuit-pants"
+          }
+        },
         "cap_black": {
           "type": "cap",
           "settings": {
             "product": "panel-cap-black"
+          }
+        },
+        "cap_white": {
+          "type": "cap",
+          "settings": {
+            "product": "panel-cap-white"
           }
         }
       },
       "block_order": [
         "top_white",
         "top_black",
+        "top_distressed_tank_black",
+        "top_distressed_tank_white",
+        "top_rare_friday_black",
+        "top_rare_friday_white",
         "bottom_pants",
         "bottom_shorts",
-        "cap_black"
+        "bottom_puzzle_track_pants",
+        "bottom_mafia_tracksuit_pants",
+        "cap_black",
+        "cap_white"
       ],
       "settings": {}
     },

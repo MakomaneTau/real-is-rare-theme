@@ -79,29 +79,26 @@
                 <select aria-label="{{ label }} size or option" data-variant hidden></select>
                 {%- if category == 'cap' -%}
                   <button type="button" data-toggle>Add cap</button>
-                {%- else -%}
-                  <button
-                    type="button"
-                    data-swap
-                    aria-label="Swap {{ label | downcase }}"
-                    aria-expanded="false"
-                    aria-controls="BuildAFit-{{ section.id }}-{{ category }}-choices"
-                    hidden
-                  >Swap</button>
                 {%- endif -%}
+                <button
+                  type="button"
+                  data-swap
+                  aria-label="Swap {{ label | downcase }}"
+                  aria-expanded="false"
+                  aria-controls="BuildAFit-{{ section.id }}-{{ category }}-choices"
+                  hidden
+                >Swap</button>
                 <span class="rr-fit__unavailable" data-unavailable hidden>Sold out</span>
               </div>
             </div>
-            {% unless category == 'cap' %}
-              <div
-                class="rr-fit__choices"
-                id="BuildAFit-{{ section.id }}-{{ category }}-choices"
-                data-swap-choices
-                role="group"
-                aria-label="Choose {{ label | downcase }}"
-                hidden
-              ></div>
-            {% endunless %}
+            <div
+              class="rr-fit__choices"
+              id="BuildAFit-{{ section.id }}-{{ category }}-choices"
+              data-swap-choices
+              role="group"
+              aria-label="Choose {{ label | downcase }}"
+              hidden
+            ></div>
           </div>
         {% endfor %}
 
@@ -135,7 +132,18 @@
               data-price="{{ variant.price }}"
               {% if block.settings.flat_lay == blank and variant.image != blank %}data-photo="{{ variant.image | image_url: width: 850 | escape }}"{% endif %}
               {% unless variant.available %}disabled{% endunless %}
-            >{{ variant.title | escape }}{% unless variant.available %} — Sold out{% endunless %}</option>
+            >
+              {%- for value in variant.options -%}
+                {%- assign option_name = piece.options[forloop.index0] | downcase -%}
+                {%- if option_name == 'size' -%}
+                  {{- value | upcase | escape -}}
+                {%- else -%}
+                  {{- value | escape -}}
+                {%- endif -%}
+                {%- unless forloop.last %} / {% endunless -%}
+              {%- endfor -%}
+              {%- unless variant.available %} — Sold out{% endunless -%}
+            </option>
           {%- endfor -%}
         </template>
       {%- endif -%}
@@ -543,7 +551,7 @@
   "name": "Build a Fit",
   "tag": "section",
   "enabled_on": { "templates": ["index", "page", "product"] },
-  "max_blocks": 9,
+  "max_blocks": 12,
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "default": "Build a" },
     { "type": "text", "id": "accent_word", "label": "Heading accent", "default": "fit." },
@@ -571,7 +579,7 @@
     {
       "type": "cap",
       "name": "Optional cap",
-      "limit": 1,
+      "limit": 2,
       "settings": [
         { "type": "product", "id": "product", "label": "Product" },
         { "type": "image_picker", "id": "flat_lay", "label": "Flat-lay image", "info": "Optional. Use a transparent cutout for the outfit preview." }
